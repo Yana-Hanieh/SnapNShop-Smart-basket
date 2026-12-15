@@ -1,0 +1,143 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:snapnshop/models/payment_method.dart';
+import 'package:snapnshop/core/theme/app_colors.dart';
+import 'package:snapnshop/core/widgets/app_card.dart';
+import 'package:snapnshop/core/widgets/buttons.dart';
+import 'widgets/add_card_sheet.dart';
+import 'widgets/extra_toggle_tile.dart';
+import 'widgets/order_summary_card.dart';
+import 'widgets/payment_method_tile.dart';
+
+/// Payment screen (design B3).
+///
+/// [onPaid] is called after a successful payment. Use it to open the Receipt screen.
+class PaymentScreen extends StatefulWidget {
+  const PaymentScreen({super.key, this.onPaid});
+
+  final VoidCallback? onPaid;
+
+  @override
+  State<PaymentScreen> createState() => _PaymentScreenState();
+}
+
+class _PaymentScreenState extends State<PaymentScreen> {
+  // Example data. Replace with the real basket and saved cards later.
+  final List<PaymentMethod> _methods = [
+    const PaymentMethod(brand: PaymentBrand.visa, title: 'Visa •••• 4821', subtitle: 'Expires 08/29'),
+    const PaymentMethod(brand: PaymentBrand.mastercard, title: 'Mastercard •••• 1907', subtitle: 'Expires 02/28'),
+    const PaymentMethod(brand: PaymentBrand.applePay, title: 'Apple Pay'),
+    const PaymentMethod(brand: PaymentBrand.googlePay, title: 'Google Pay'),
+  ];
+  int _selected = 0;
+  bool _earnPoints = true;
+  bool _emailReceipt = false;
+  bool _paying = false;
+
+  Future<void> _addCard() async {
+    final card = await showAddCardSheet(context);
+    if (card == null) return;
+    setState(() {
+      _methods.insert(0, card);
+      _selected = 0;
+    });
+  }
+
+  Future<void> _pay() async {
+    setState(() => _paying = true);
+    await Future.delayed(const Duration(seconds: 2)); // Fake payment for the frontend demo.
+    if (!mounted) return;
+    setState(() => _paying = false);
+    if (widget.onPaid != null) {
+      widget.onPaid!();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Paid with ${_methods[_selected].title}')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Payment'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          const OrderSummaryCard(
+            basketName: 'Basket #07',
+            itemCount: 14,
+            subtotal: '₺498.75',
+            promoCode: 'FRESH10',
+            promoDiscount: '−₺12.00',
+            vat: '₺44.25',
+            total: '₺486.75',
+          ),
+          const SectionLabel('Payment method'),
+          AppCard(
+            child: Column(children: [
+              for (var i = 0; i < _methods.length; i++) ...[
+                PaymentMethodTile(
+                  method: _methods[i],
+                  selected: i == _selected,
+                  onTap: () => setState(() => _selected = i),
+                ),
+                const CardDivider(),
+              ],
+              AddCardTile(onTap: _addCard),
+            ]),
+          ),
+          const SectionLabel('Extras'),
+          AppCard(
+            child: Column(children: [
+              ExtraToggleTile(
+                icon: Icons.star_border_rounded,
+                iconBackground: AppColors.butter,
+                title: 'Earn 48 SnapPoints',
+                subtitle: 'Added after payment',
+                value: _earnPoints,
+                onChanged: (v) => setState(() => _earnPoints = v),
+              ),
+              const CardDivider(),
+              ExtraToggleTile(
+                icon: Icons.mail_outline_rounded,
+                iconBackground: AppColors.lavender,
+                title: 'Email me the receipt',
+                subtitle: 'r•••@mail.com',
+                value: _emailReceipt,
+                onChanged: (v) => setState(() => _emailReceipt = v),
+              ),
+            ]),
+          ),
+        ],
+      ),
+      bottomNavigationBar: BottomActionBar(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text.rich(
+            TextSpan(text: 'By paying you agree to the ', children: [
+              TextSpan(
+                text: 'Terms of Sale',
+                style: TextStyle(color: AppColors.charcoal, decoration: TextDecoration.underline),
+              ),
+            ]),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.muted),
+          ),
+          const SizedBox(height: 10),
+          PrimaryButton(
+            label: 'Pay now',
+            amount: '₺486.75',
+            icon: Icons.lock_outline_rounded,
+            loading: _paying,
+            onPressed: _pay,
+          ),
+        ]),
+      ),
+    );
+  }
+}
