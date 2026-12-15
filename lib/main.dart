@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/theme/app_theme.dart';
+import 'screens/payment/payment_screen.dart';
+
 void main() => runApp(const SnapNShopApp());
 
 /// The SnapNShop app.
@@ -11,12 +14,12 @@ class SnapNShopApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       title: 'SnapNShop',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(child: Text('SnapNShop')),
-      ),
+      theme: buildAppTheme(),
+      // Temporary start screen until navigation between screens is added.
+      home: const PaymentScreen(),
     );
   }
 }
