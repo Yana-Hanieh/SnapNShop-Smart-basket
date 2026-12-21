@@ -45,13 +45,20 @@ class PrimaryButton extends StatelessWidget {
                 : Row(
                     mainAxisAlignment: amount == null ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (icon != null) ...[
-                          Icon(icon, size: 18, color: AppColors.charcoal),
-                          const SizedBox(width: 8),
-                        ],
-                        Text(label, style: _style),
-                      ]),
+                      Flexible(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (icon != null) ...[
+                              Icon(icon, size: 18, color: AppColors.charcoal),
+                              const SizedBox(width: 8),
+                            ],
+                            Flexible(
+                              child: Text(label, style: _style, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            ),
+                          ],
+                        ),
+                      ),
                       if (amount != null) Text(amount!, style: _style),
                     ],
                   ),
@@ -83,15 +90,21 @@ class SecondaryButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           onTap: onPressed,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18, color: AppColors.charcoal),
-                const SizedBox(width: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[Icon(icon, size: 18, color: AppColors.charcoal), const SizedBox(width: 8)],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.charcoal),
+                  ),
+                ),
               ],
-              Text(label,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.charcoal)),
-            ]),
+            ),
           ),
         ),
       ),

@@ -72,15 +72,22 @@ class DashedDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      const dash = 4.0, gap = 4.0;
-      final count = (constraints.maxWidth / (dash + gap)).floor();
-      return Row(
-        children: List.generate(
-          count,
-          (_) => Container(width: dash, height: 1, margin: const EdgeInsets.only(right: gap), color: color),
-        ),
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const dash = 4.0, gap = 4.0;
+        final count = (constraints.maxWidth / (dash + gap)).floor();
+        return Row(
+          children: List.generate(
+            count,
+            (_) => Container(
+              width: dash,
+              height: 1,
+              margin: const EdgeInsets.only(right: gap),
+              color: color,
+            ),
+          ),
+        );
+      },
+    );
   }
 }

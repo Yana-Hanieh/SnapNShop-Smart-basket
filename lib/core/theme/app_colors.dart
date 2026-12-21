@@ -28,4 +28,5 @@ class AppColors {
   static const tintYellow = Color(0xFFFBEBC9);
   static const tintRed = Color(0xFFF6DCDC);
   static const tintGreen = Color(0xFFE6F0DA);
+  static const tintLavender = Color(0xFFECE4F0);
 }

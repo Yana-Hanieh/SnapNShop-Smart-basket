@@ -4,6 +4,7 @@ import 'package:snapnshop/models/payment_method.dart';
 import 'package:snapnshop/core/theme/app_colors.dart';
 import 'package:snapnshop/core/widgets/app_card.dart';
 import 'package:snapnshop/core/widgets/buttons.dart';
+
 import 'widgets/add_card_sheet.dart';
 import 'widgets/extra_toggle_tile.dart';
 import 'widgets/order_summary_card.dart';
@@ -51,9 +52,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (widget.onPaid != null) {
       widget.onPaid!();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Paid with ${_methods[_selected].title}')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Paid with ${_methods[_selected].title}')));
     }
   }
 
@@ -81,62 +80,72 @@ class _PaymentScreenState extends State<PaymentScreen> {
           ),
           const SectionLabel('Payment method'),
           AppCard(
-            child: Column(children: [
-              for (var i = 0; i < _methods.length; i++) ...[
-                PaymentMethodTile(
-                  method: _methods[i],
-                  selected: i == _selected,
-                  onTap: () => setState(() => _selected = i),
-                ),
-                const CardDivider(),
+            child: Column(
+              children: [
+                for (var i = 0; i < _methods.length; i++) ...[
+                  PaymentMethodTile(
+                    method: _methods[i],
+                    selected: i == _selected,
+                    onTap: () => setState(() => _selected = i),
+                  ),
+                  const CardDivider(),
+                ],
+                AddCardTile(onTap: _addCard),
               ],
-              AddCardTile(onTap: _addCard),
-            ]),
+            ),
           ),
           const SectionLabel('Extras'),
           AppCard(
-            child: Column(children: [
-              ExtraToggleTile(
-                icon: Icons.star_border_rounded,
-                iconBackground: AppColors.butter,
-                title: 'Earn 48 SnapPoints',
-                subtitle: 'Added after payment',
-                value: _earnPoints,
-                onChanged: (v) => setState(() => _earnPoints = v),
-              ),
-              const CardDivider(),
-              ExtraToggleTile(
-                icon: Icons.mail_outline_rounded,
-                iconBackground: AppColors.lavender,
-                title: 'Email me the receipt',
-                subtitle: 'r•••@mail.com',
-                value: _emailReceipt,
-                onChanged: (v) => setState(() => _emailReceipt = v),
-              ),
-            ]),
+            child: Column(
+              children: [
+                ExtraToggleTile(
+                  icon: Icons.star_border_rounded,
+                  iconBackground: AppColors.butter,
+                  title: 'Earn 48 SnapPoints',
+                  subtitle: 'Added after payment',
+                  value: _earnPoints,
+                  onChanged: (v) => setState(() => _earnPoints = v),
+                ),
+                const CardDivider(),
+                ExtraToggleTile(
+                  icon: Icons.mail_outline_rounded,
+                  iconBackground: AppColors.lavender,
+                  title: 'Email me the receipt',
+                  subtitle: 'r•••@mail.com',
+                  value: _emailReceipt,
+                  onChanged: (v) => setState(() => _emailReceipt = v),
+                ),
+              ],
+            ),
           ),
         ],
       ),
       bottomNavigationBar: BottomActionBar(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text.rich(
-            TextSpan(text: 'By paying you agree to the ', children: [
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text.rich(
               TextSpan(
-                text: 'Terms of Sale',
-                style: TextStyle(color: AppColors.charcoal, decoration: TextDecoration.underline),
+                text: 'By paying you agree to the ',
+                children: [
+                  TextSpan(
+                    text: 'Terms of Sale',
+                    style: TextStyle(color: AppColors.charcoal, decoration: TextDecoration.underline),
+                  ),
+                ],
               ),
-            ]),
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.muted),
-          ),
-          const SizedBox(height: 10),
-          PrimaryButton(
-            label: 'Pay now',
-            amount: '₺486.75',
-            icon: Icons.lock_outline_rounded,
-            loading: _paying,
-            onPressed: _pay,
-          ),
-        ]),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.muted),
+            ),
+            const SizedBox(height: 10),
+            PrimaryButton(
+              label: 'Pay now',
+              amount: '₺486.75',
+              icon: Icons.lock_outline_rounded,
+              loading: _paying,
+              onPressed: _pay,
+            ),
+          ],
+        ),
       ),
     );
   }
