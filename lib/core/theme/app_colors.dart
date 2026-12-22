@@ -21,6 +21,7 @@ class AppColors {
   static const placeholder = Color(0xFFB4AE9E);
   static const radioOff = Color(0xFFCFC8B6);
   static const switchOff = Color(0xFFE2DDD0);
+  static const tabOff = Color(0xFFA39E8F); // tab bar, inactive tabs
   static const darkGreen = Color(0xFF6F8150); // green text links on light backgrounds
 
   // Product thumbnail tints

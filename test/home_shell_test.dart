@@ -1,0 +1,42 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:snapnshop/main.dart';
+
+void main() {
+  testWidgets('Tabs switch screens and keep their state', (tester) async {
+    await tester.pumpWidget(const SnapNShopApp());
+    await tester.enterText(find.byType(TextField), 'milk');
+    await tester.pump();
+    expect(find.text('1 product'), findsOneWidget);
+
+    await tester.tap(find.text('Sales'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sales Overview'), findsOneWidget);
+    expect(find.text('1 product'), findsNothing);
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    // Once in the tab bar, once as the title of the screen.
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsNWidgets(2));
+    expect(find.text('SB-024'), findsOneWidget);
+
+    await tester.tap(find.text('Products'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 product'), findsOneWidget);
+  });
+
+  testWidgets('Every tab fits a small phone with large text', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(const SnapNShopApp());
+    for (final tab in ['Sales', 'Products', 'Activity', 'Settings']) {
+      await tester.tap(find.text(tab).last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+}

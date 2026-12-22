@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme/app_theme.dart';
-import 'data/sample_product_stats.dart';
-import 'data/sample_products.dart';
-import 'screens/product_management/product_management_screen.dart';
+import 'screens/home/home_shell.dart';
 
 void main() => runApp(const SnapNShopApp());
 
@@ -20,10 +18,7 @@ class SnapNShopApp extends StatelessWidget {
       title: 'SnapNShop',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      home: const ProductManagementScreen(
-        stats: sampleProductStats,
-        products: sampleProducts,
-      ),
+      home: const HomeShell(),
     );
   }
 }

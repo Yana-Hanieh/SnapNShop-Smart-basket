@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:snapnshop/core/theme/dm_sans.dart';
+
 /// Colours that only the Product management design uses.
 /// The brand colours (sage, butter, ...) come from AppColors.
 abstract final class ProductColors {
@@ -59,19 +61,7 @@ abstract final class ProductText {
   );
 
   static TextStyle _dmSans(double size, double lineHeight, FontWeight weight) =>
-      TextStyle(
-        fontFamily: 'DM Sans',
-        fontSize: size,
-        height: lineHeight / size,
-        leadingDistribution: TextLeadingDistribution.even,
-        fontWeight: weight,
-        fontVariations: [
-          const FontVariation('opsz', 14),
-          FontVariation('wght', weight.value.toDouble()),
-        ],
-        letterSpacing: 0,
-        color: ProductColors.muted,
-      );
+      dmSans(size, lineHeight, ProductColors.muted, weight: weight);
 
   static TextStyle _manrope(
     double size,
