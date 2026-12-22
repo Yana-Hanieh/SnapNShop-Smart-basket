@@ -1,9 +1,14 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:snapnshop/core/theme/app_theme.dart';
 import 'package:snapnshop/data/sample_orders.dart';
-import 'package:snapnshop/screens/live_order/live_order_screen.dart';
+import 'package:snapnshop/screens/live_cart/live_cart_screen.dart';
 import 'package:snapnshop/screens/order_history/order_history_screen.dart';
+import 'package:snapnshop/screens/checkout_summary/checkout_summary_screen.dart';
+import 'package:snapnshop/screens/payment/payment_screen.dart';
+import 'package:snapnshop/screens/receipt/receipt_screen.dart';
+import 'package:snapnshop/screens/past_order_detail/past_order_detail_screen.dart';
 
 void main() {
   runApp(const SnapNShopApp());
@@ -17,12 +22,7 @@ class SnapNShopApp extends StatelessWidget {
     return MaterialApp(
       title: 'SnapNShop',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF8A9B79),
-        ),
-        useMaterial3: true,
-      ),
+      theme: buildAppTheme(),
       home: const MainNavigation(),
     );
   }
@@ -57,6 +57,52 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
+  void _openCheckoutSummary() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CheckoutSummaryScreen(
+          onPayWithCard: _openPayment,
+          onNavigationTap: (index) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            _onTabSelected(index);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openPayment() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PaymentScreen(
+          onPaid: _openReceipt,
+        ),
+      ),
+    );
+  }
+
+  void _openReceipt() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ReceiptScreen(
+          order: latestOrder,
+          onDone: () {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          },
+          onViewItems: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PastOrderDetailScreen(
+                  order: latestOrder,
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     switch (_currentIndex) {
@@ -69,6 +115,7 @@ class _MainNavigationState extends State<MainNavigation> {
       case 0:
       default:
         return LiveCartScreen(
+          onCheckout: _openCheckoutSummary,
           onNavigationTap: _onTabSelected,
         );
     }
