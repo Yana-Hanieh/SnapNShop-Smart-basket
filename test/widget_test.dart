@@ -42,6 +42,7 @@ void main() {
   testWidgets('Pay, see the receipt, then open all items', (tester) async {
     await phone(tester);
     await tester.pumpWidget(const SnapNShopApp());
+<<<<<<< HEAD
     expect(find.text('PAYMENT METHOD'), findsOneWidget);
 
     await tester.tap(find.text('Pay now'));
@@ -100,5 +101,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('Paid with'), 300);
     expect(find.text('−₺12.00'), findsOneWidget);
     expect(find.text('Visa •••• 4821'), findsWidgets);
+=======
+    expect(find.text('4 products'), findsOneWidget);
+>>>>>>> origin/Lyan
   });
 }
