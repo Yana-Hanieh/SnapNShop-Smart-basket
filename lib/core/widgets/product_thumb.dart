@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:snapnshop/core/theme/app_colors.dart';
 import 'package:snapnshop/models/order.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Small rounded square with a product icon on a soft tint.
 class ProductThumb extends StatelessWidget {
@@ -13,15 +13,18 @@ class ProductThumb extends StatelessWidget {
   /// White outline, used when thumbnails overlap.
   final bool border;
 
-  static (IconData, Color) look(ProductKind kind) => switch (kind) {
-    ProductKind.milk => (Icons.local_drink_outlined, AppColors.tintBlue),
-    ProductKind.cheese => (Icons.change_history_rounded, AppColors.tintYellow),
-    ProductKind.egg => (Icons.egg_outlined, AppColors.tintYellow),
-    ProductKind.bread => (Icons.bakery_dining_outlined, AppColors.tintYellow),
-    ProductKind.apple => (Icons.apple, AppColors.tintRed),
-    ProductKind.leaf => (Icons.eco_outlined, AppColors.tintGreen),
-    ProductKind.jar => (Icons.kitchen_outlined, AppColors.tintLavender),
-  };
+static (IconData, Color) look(ProductKind kind) => switch (kind) {
+  ProductKind.milk => (LucideIcons.milk, AppColors.tintBlue),
+  ProductKind.cheese => (Icons.change_history_rounded, AppColors.tintYellow),
+  ProductKind.egg => (LucideIcons.egg, AppColors.tintYellow),
+  ProductKind.bread => (LucideIcons.croissant, AppColors.tintYellow),
+  ProductKind.apple => (LucideIcons.apple, AppColors.tintRed),
+  ProductKind.leaf => (LucideIcons.leaf, AppColors.tintGreen),
+  ProductKind.jar => (Icons.kitchen_outlined, AppColors.tintLavender),
+  ProductKind.banana => (LucideIcons.banana, AppColors.tintYellow),
+  ProductKind.yogurt => (LucideIcons.iceCreamBowl, AppColors.tintBlue),
+  ProductKind.chicken => (LucideIcons.drumstick, AppColors.tintYellow),
+};
 
   @override
   Widget build(BuildContext context) {

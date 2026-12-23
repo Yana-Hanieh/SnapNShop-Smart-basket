@@ -1,6 +1,19 @@
 /// What kind of product an item is. Picks the icon and colour of its thumbnail.
-enum ProductKind { milk, cheese, egg, bread, apple, leaf, jar }
+enum ProductKind { milk, cheese, egg, bread, apple, leaf, jar, banana, yogurt, chicken}
 
+/// Picks an icon from the item name. Returns null if nothing matches.
+ProductKind? kindFromName(String name) {
+  final n = name.toLowerCase();
+  if (n.contains('banana')) return ProductKind.banana;
+  if (n.contains('yogurt')) return ProductKind.yogurt;
+  if (n.contains('chicken')) return ProductKind.chicken;
+  if (n.contains('egg')) return ProductKind.egg;
+  if (n.contains('milk')) return ProductKind.milk;
+  if (n.contains('cheese')) return ProductKind.cheese;
+  if (n.contains('bread')) return ProductKind.bread;
+  if (n.contains('apple')) return ProductKind.apple;
+  return null;
+}
 /// Shop aisle an item belongs to. The order of the values is the order on screen.
 enum ItemCategory {
   dairy('Dairy & eggs'),

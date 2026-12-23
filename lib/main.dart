@@ -9,6 +9,7 @@ import 'package:snapnshop/screens/checkout_summary/checkout_summary_screen.dart'
 import 'package:snapnshop/screens/payment/payment_screen.dart';
 import 'package:snapnshop/screens/receipt/receipt_screen.dart';
 import 'package:snapnshop/screens/past_order_detail/past_order_detail_screen.dart';
+import 'package:snapnshop/screens/shopping_list/shopping_list_screen.dart';
 
 void main() {
   runApp(const SnapNShopApp());
@@ -39,14 +40,10 @@ class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
   void _onTabSelected(int index) {
-    if (index == 1 || index == 3) {
+    if (index == 3) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            index == 1
-                ? 'Shopping List is coming soon.'
-                : 'Profile is coming soon.',
-          ),
+        const SnackBar(
+          content: Text('Profile is coming soon.'),
         ),
       );
       return;
@@ -106,10 +103,23 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     switch (_currentIndex) {
+      case 1:
+        return ShoppingListScreen(
+          onNavigationTap: _onTabSelected,
+        );
       case 2:
         return OrderHistoryScreen(
           orders: sampleOrders,
           onTabSelected: _onTabSelected,
+          onOrderTap: (order) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PastOrderDetailScreen(
+                  order: order,
+                ),
+              ),
+            );
+          },
         );
 
       case 0:

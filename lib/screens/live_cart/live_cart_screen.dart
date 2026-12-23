@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import 'package:snapnshop/core/theme/app_colors.dart';
@@ -142,33 +141,19 @@ class _LiveCartScreenState extends State<LiveCartScreen> {
     });
   }
 
-  void _clearFilters() {
-    setState(() {
-      _selectedFilter = CartFilter.all;
-      _searchQuery = '';
-      _searchController.clear();
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Live Cart'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: _buildFilterButton(),
-          ),
-        ],
-      ),
       body: SafeArea(
+        bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _buildHeader(),
+              const SizedBox(height: 14),
               _buildSearchField(),
               const SizedBox(height: 16),
               if (_selectedFilter != CartFilter.all)
@@ -217,6 +202,23 @@ class _LiveCartScreenState extends State<LiveCartScreen> {
         currentIndex: 0,
         onTap: widget.onNavigationTap ?? (_) {},
       ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        const Expanded(
+          child: Text(
+            'Live Cart',
+            style: TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        _buildFilterButton(),
+      ],
     );
   }
 
