@@ -33,7 +33,13 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(const SnapNShopApp());
-    for (final tab in ['Sales', 'Products', 'Activity', 'Settings']) {
+    for (final tab in [
+      'Sales',
+      'Products',
+      'Activity',
+      'Preferences',
+      'Settings',
+    ]) {
       await tester.tap(find.text(tab).last);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
