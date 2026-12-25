@@ -22,7 +22,7 @@ String productsToCsv(List<Product> products) => toCsv([
       p.price.toStringAsFixed(2),
       p.status.label,
       '${p.quantity}',
-      p.accuracy.toStringAsFixed(1),
+      p.accuracy?.toStringAsFixed(1) ?? '',
     ],
 ]);
 

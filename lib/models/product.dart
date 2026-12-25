@@ -7,6 +7,15 @@ enum StockStatus {
 
   const StockStatus(this.label);
 
+  /// Products with this many items or fewer count as low on stock.
+  static const lowStockLimit = 50;
+
+  factory StockStatus.forQuantity(int quantity) => switch (quantity) {
+    <= 0 => outOfStock,
+    <= lowStockLimit => lowStock,
+    _ => inStock,
+  };
+
   final String label;
 }
 
@@ -19,7 +28,7 @@ class Product {
     required this.price,
     required this.status,
     required this.quantity,
-    required this.accuracy,
+    this.accuracy,
     required this.icon,
     required this.tileColor,
   });
@@ -34,8 +43,9 @@ class Product {
   final StockStatus status;
   final int quantity;
 
-  /// Recognition accuracy in percent, for example 99.4.
-  final double accuracy;
+  /// Recognition accuracy in percent, for example 99.4. Null until the
+  /// baskets have recognised the product.
+  final double? accuracy;
 
   /// SVG asset shown on the tile, and the tile's colour.
   final String icon;

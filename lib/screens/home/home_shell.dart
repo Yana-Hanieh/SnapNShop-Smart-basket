@@ -50,6 +50,7 @@ class _HomeShellState extends State<HomeShell> {
           ProductManagementScreen(
             stats: sampleProductStats,
             products: sampleProducts,
+            categories: sampleProductCategories,
           ),
           BasketActivityScreen(
             events: sampleBasketEvents,

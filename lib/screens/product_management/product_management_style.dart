@@ -30,6 +30,18 @@ abstract final class ProductColors {
   static const inStockDot = Color(0xFF596245);
   static const lowStockDot = Color(0xFF8D7628);
   static const outOfStockDot = Color(0xFF80639A);
+
+  // Header and product sheet
+  static const primaryButton = Color(0xFF465641);
+  static const buttonShadow = Color(0x1F1D1F2B);
+  static const scrim = Color(0x66323930);
+  static const sheet = Color(0xFFFEFEF9);
+  static const sheetInk = Color(0xFF323930);
+  static const sheetMuted = Color(0xFF60685A);
+  static const sheetAccent = Color(0xFFDAE3C5);
+  static const closeButton = Color(0xFFEFEBF0);
+  static const input = Color(0xFFF2F2EA);
+  static const error = Color(0xFFA33B32);
 }
 
 /// Text styles of the screen. DM Sans and Manrope are variable fonts, so the
@@ -58,6 +70,56 @@ abstract final class ProductText {
     14,
     FontWeight.w800,
     color: ProductColors.muted,
+  );
+
+  // Header and product sheet
+  static final overline = _inter(13, 16, ProductColors.sheetMuted);
+  static final title = _inter(
+    22,
+    27,
+    ProductColors.sheetInk,
+    weight: FontWeight.w700,
+  );
+  static final sheetTitle = _inter(
+    18,
+    22,
+    ProductColors.sheetInk,
+    weight: FontWeight.w700,
+  );
+  static final button = _inter(
+    14,
+    17,
+    ProductColors.sheetInk,
+    weight: FontWeight.w600,
+  );
+  static final fieldLabel = _inter(
+    12,
+    15,
+    ProductColors.sheetMuted,
+    weight: FontWeight.w500,
+  );
+  static final fieldHint = _inter(14, 17, ProductColors.sheetMuted);
+  static final fieldText = _inter(
+    14,
+    17,
+    ProductColors.sheetInk,
+    weight: FontWeight.w500,
+  );
+  static final fieldError = _inter(11, 14, ProductColors.error);
+
+  static TextStyle _inter(
+    double size,
+    double lineHeight,
+    Color color, {
+    FontWeight weight = FontWeight.w400,
+  }) => TextStyle(
+    fontFamily: 'Inter',
+    fontSize: size,
+    height: lineHeight / size,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: weight,
+    letterSpacing: 0,
+    color: color,
   );
 
   static TextStyle _dmSans(double size, double lineHeight, FontWeight weight) =>

@@ -21,12 +21,12 @@ Future<List<String>> _pump(
       home: ProductManagementScreen(
         stats: sampleProductStats,
         products: sampleProducts,
+        categories: sampleProductCategories,
         onFilter: () => taps.add('filter'),
         exportProducts: (products, _) async {
           if (exportFails) throw Exception('no share sheet');
           taps.add('export ${products.length}');
         },
-        onEditProduct: (p) => taps.add(p.sku),
       ),
     ),
   );
@@ -43,8 +43,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Filter products'));
     await tester.tap(find.byTooltip('Export product data'));
-    await tester.tap(find.byTooltip('Edit Sourdough Bread'));
-    expect(taps, ['filter', 'export 4', 'PST-103']);
+    expect(taps, ['filter', 'export 4']);
   });
 
   testWidgets('Searches by name or SKU', (tester) async {
