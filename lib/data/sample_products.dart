@@ -1,6 +1,14 @@
 import 'package:snapnshop/core/theme/app_colors.dart';
 import 'package:snapnshop/models/product.dart';
 
+/// Placeholder categories, offered when adding a product.
+const sampleProductCategories = [
+  'Fresh Produce',
+  'Dairy and Eggs',
+  'Bakery',
+  'Beverages',
+];
+
 /// Placeholder products, used until the app reads the real catalogue.
 const sampleProducts = [
   Product(

@@ -17,6 +17,7 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accuracy = product.accuracy?.toStringAsFixed(1);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -75,17 +76,18 @@ class ProductCard extends StatelessWidget {
             children: [
               _StockPill(status: product.status, quantity: product.quantity),
               // The design draws the line just above the middle.
-              Padding(
-                padding: const EdgeInsets.only(bottom: 3),
-                child: SvgPicture.asset('assets/icons/accuracy_line.svg'),
-              ),
+              if (accuracy != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: SvgPicture.asset('assets/icons/accuracy_line.svg'),
+                ),
               ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 31),
                 child: Text(
-                  '${product.accuracy.toStringAsFixed(1)}%',
-                  semanticsLabel:
-                      'Recognition accuracy '
-                      '${product.accuracy.toStringAsFixed(1)}%',
+                  accuracy == null ? 'New' : '$accuracy%',
+                  semanticsLabel: accuracy == null
+                      ? 'New, recognition accuracy not measured yet'
+                      : 'Recognition accuracy $accuracy%',
                   style: ProductText.accuracy,
                 ),
               ),

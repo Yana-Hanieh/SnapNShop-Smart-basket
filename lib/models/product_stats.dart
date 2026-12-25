@@ -22,4 +22,15 @@ class ProductStats {
 
   final int detectionsToday;
   final int manualReviews;
+
+  ProductStats copyWith({int? totalProducts, int? lowStockItems}) =>
+      ProductStats(
+        totalProducts: totalProducts ?? this.totalProducts,
+        categories: categories,
+        lowStockItems: lowStockItems ?? this.lowStockItems,
+        recognitionAccuracy: recognitionAccuracy,
+        weeklyAccuracyChange: weeklyAccuracyChange,
+        detectionsToday: detectionsToday,
+        manualReviews: manualReviews,
+      );
 }
