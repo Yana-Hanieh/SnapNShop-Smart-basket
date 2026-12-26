@@ -12,6 +12,7 @@ class OrderSummaryCard extends StatefulWidget {
     super.key,
     required this.basketName,
     required this.itemCount,
+    this.thumbnails = const [ProductKind.milk, ProductKind.bread, ProductKind.apple],
     required this.subtotal,
     required this.promoCode,
     required this.promoDiscount,
@@ -21,6 +22,7 @@ class OrderSummaryCard extends StatefulWidget {
 
   final String basketName;
   final int itemCount;
+  final List<ProductKind> thumbnails;
   final String subtotal;
   final String? promoCode;
   final String? promoDiscount;
@@ -44,7 +46,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
             onTap: () => setState(() => _expanded = !_expanded),
             child: Row(
               children: [
-                const ThumbStack([ProductKind.milk, ProductKind.bread, ProductKind.apple]),
+                ThumbStack(widget.thumbnails),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

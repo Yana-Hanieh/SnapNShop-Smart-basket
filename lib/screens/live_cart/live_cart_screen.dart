@@ -40,7 +40,8 @@ class LiveCartScreen extends StatefulWidget {
     this.onNavigationTap,
   });
 
-  final VoidCallback? onCheckout;
+  /// Called with everything in the cart when Checkout is tapped.
+  final ValueChanged<List<OrderItem>>? onCheckout;
   final ValueChanged<int>? onNavigationTap;
 
   @override
@@ -135,6 +136,19 @@ class _LiveCartScreenState extends State<LiveCartScreen> {
     });
   }
 
+  void _checkout() {
+    widget.onCheckout!([
+      for (final p in _products)
+        OrderItem(
+          name: p.name,
+          quantity: p.quantity,
+          unitPrice: p.unitPrice,
+          kind: p.kind,
+          category: p.category,
+        ),
+    ]);
+  }
+
   void _selectFilter(CartFilter filter) {
     setState(() {
       _selectedFilter = filter;
@@ -191,7 +205,7 @@ class _LiveCartScreenState extends State<LiveCartScreen> {
               const SizedBox(height: 12),
               PrimaryButton(
                 label: 'Checkout',
-                onPressed: _products.isEmpty ? null : widget.onCheckout,
+                onPressed: _products.isEmpty || widget.onCheckout == null ? null : _checkout,
                 icon: Icons.shopping_bag_outlined,
               ),
             ],

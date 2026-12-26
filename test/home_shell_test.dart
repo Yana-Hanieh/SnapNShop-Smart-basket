@@ -50,12 +50,42 @@ void main() {
       'Sales',
       'Products',
       'Activity',
-      'Preferences',
       'Settings',
     ]) {
       await tester.tap(find.text(tab).last);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('Bell shows the alerts that need attention', (tester) async {
+    await _openStoreDashboard(tester);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Notifications').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Low battery'), findsOneWidget);
+  });
+
+  testWidgets('A new basket can be added in Settings', (tester) async {
+    await _openStoreDashboard(tester);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add device'));
+    await tester.tap(find.text('Add device'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'SB-041');
+    await tester.enterText(find.byType(TextField).at(1), 'Entrance C');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('SB-041'), findsOneWidget);
+  });
+
+  testWidgets('The filter button filters products by category', (tester) async {
+    await _openStoreDashboard(tester);
+    await tester.tap(find.byTooltip('Filter products'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter by category'), findsOneWidget);
   });
 }

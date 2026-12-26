@@ -37,6 +37,7 @@ class ProductManagementScreen extends StatefulWidget {
   final String updatedLabel;
 
   /// Called when the dark filter button next to the search field is tapped.
+  /// Without it, the button opens a category filter.
   final VoidCallback? onFilter;
 
   /// Exports the products in the list, given the export button's place on the
@@ -52,6 +53,9 @@ class ProductManagementScreen extends StatefulWidget {
 class _ProductManagementScreenState extends State<ProductManagementScreen> {
   String _query = '';
   StockStatus? _status;
+
+  /// Only products of this category are shown. Null shows every category.
+  String? _category;
 
   /// The given products with the changes made on this screen, newest first.
   late List<Product> _products = [...widget.products];
@@ -82,6 +86,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     return [
       for (final p in _products)
         if ((_status == null || p.status == _status) &&
+            (_category == null || p.category == _category) &&
             (p.name.toLowerCase().contains(query) ||
                 p.sku.toLowerCase().contains(query)))
           p,
@@ -113,6 +118,34 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     if (index < 0) return;
     setState(() => _products[index] = edited);
     _showMessage('${edited.name} updated');
+  }
+
+  /// Lets the manager show one category only.
+  Future<void> _chooseCategory() async {
+    final categories = {...widget.categories, for (final p in _products) p.category}.toList()..sort();
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text('Filter by category', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            ),
+            for (final c in ['All categories', ...categories])
+              ListTile(
+                title: Text(c),
+                trailing: (c == (_category ?? 'All categories')) ? const Icon(Icons.check_rounded) : null,
+                onTap: () => Navigator.pop(context, c),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _category = picked == 'All categories' ? null : picked);
   }
 
   void _showMessage(String text) => ScaffoldMessenger.of(context)
@@ -158,8 +191,19 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                         ProductStatsSection(stats: _stats),
                         ProductSearchBar(
                           onChanged: (text) => setState(() => _query = text),
-                          onFilter: widget.onFilter,
+                          onFilter: widget.onFilter ?? _chooseCategory,
                         ),
+                        if (_category != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: InputChip(
+                                label: Text(_category!),
+                                onDeleted: () => setState(() => _category = null),
+                              ),
+                            ),
+                          ),
                         StockFilterBar(
                           selected: _status,
                           onSelected: (s) => setState(() => _status = s),

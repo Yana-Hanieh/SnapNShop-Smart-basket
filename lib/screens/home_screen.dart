@@ -10,7 +10,10 @@ import '../widgets/sn_tab_bar.dart';
 ///  - basket connected     -> "Basket #07 connected" card with "View live cart"
 /// The state comes from AppState.basketId, which the QR screen sets.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.onViewCart, this.onNavigationTap});
+  const HomeScreen({super.key, this.onViewCart, this.onNavigationTap, this.onOpenPreferences});
+
+  /// Opens the shopping profile (Budget and Dietary cards).
+  final VoidCallback? onOpenPreferences;
 
   /// Opens the Live cart once a basket is connected.
   final VoidCallback? onViewCart;
@@ -61,7 +64,7 @@ class HomeScreen extends StatelessWidget {
                         icon: Icons.account_balance_wallet_outlined,
                         title: 'Budget',
                         subtitle: 'Not set yet',
-                        onTap: () => _soon(context, 'Preferences'),
+                        onTap: onOpenPreferences ?? () => _soon(context, 'Preferences'),
                       ),
                     ),
                     const SizedBox(width: 15),
@@ -71,7 +74,7 @@ class HomeScreen extends StatelessWidget {
                         icon: Icons.eco_outlined,
                         title: 'Dietary',
                         subtitle: 'Optional',
-                        onTap: () => _soon(context, 'Preferences'),
+                        onTap: onOpenPreferences ?? () => _soon(context, 'Preferences'),
                       ),
                     ),
                   ],

@@ -91,6 +91,25 @@ class Order {
   final int? pointsBalance;
   final String store;
 
+  /// A copy with some values changed, e.g. the card used once payment is done.
+  Order copyWith({String? paidWith, DateTime? date}) => Order(
+    receiptNo: receiptNo,
+    basketNo: basketNo,
+    date: date ?? this.date,
+    itemCount: itemCount,
+    total: total,
+    paidWith: paidWith ?? this.paidWith,
+    thumbnails: thumbnails,
+    items: items,
+    promoCode: promoCode,
+    promoDiscount: promoDiscount,
+    vat: vat,
+    budgetLeft: budgetLeft,
+    pointsEarned: pointsEarned,
+    pointsBalance: pointsBalance,
+    store: store,
+  );
+
   String get basketLabel => '#${basketNo.toString().padLeft(2, '0')}';
   double get subtotal => total + promoDiscount;
   bool get overBudget => (budgetLeft ?? 0) < 0;

@@ -1,9 +1,11 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import 'package:snapnshop/core/theme/app_theme.dart';
 import 'package:snapnshop/core/theme/app_colors.dart';
+import 'package:snapnshop/app_state.dart';
+import 'package:snapnshop/data/checkout.dart';
 import 'package:snapnshop/data/sample_orders.dart';
+import 'package:snapnshop/models/order.dart';
 
 import 'package:snapnshop/screens/live_cart/live_cart_screen.dart';
 import 'package:snapnshop/screens/shopping_list/shopping_list_screen.dart';
@@ -15,6 +17,7 @@ import 'package:snapnshop/screens/past_order_detail/past_order_detail_screen.dar
 
 import 'package:snapnshop/screens/home/home_shell.dart';
 import 'package:snapnshop/screens/home_screen.dart';
+import 'package:snapnshop/screens/preferences/shopping_profile_page.dart';
 import 'package:snapnshop/screens/item_detail_screen.dart';
 import 'package:snapnshop/screens/qr_scan_screen.dart';
 import 'package:snapnshop/screens/splash_screen.dart';
@@ -62,31 +65,16 @@ class AppModeScreen extends StatelessWidget {
                 children: [
                   const Text(
                     'SnapNShop',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.charcoal,
-                    ),
+                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: AppColors.charcoal),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Choose an interface',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: AppColors.muted,
-                    ),
-                  ),
+                  const Text('Choose an interface', style: TextStyle(fontSize: 16, color: AppColors.muted)),
                   const SizedBox(height: 32),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const SplashScreen(),
-                          ),
-                        );
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const SplashScreen()));
                       },
                       child: const Text('Customer App'),
                     ),
@@ -96,12 +84,7 @@ class AppModeScreen extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const HomeShell(),
-                          ),
-                        );
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const HomeShell()));
                       },
                       child: const Text('Store Dashboard'),
                     ),
@@ -116,6 +99,10 @@ class AppModeScreen extends StatelessWidget {
   }
 }
 
+/// The Customer App after logging in: Home, Lists, Orders and Profile tabs.
+///
+/// It also carries the basket through the purchase: Live cart → Checkout
+/// summary → Payment → Receipt, and adds the paid order to Order history.
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 
@@ -126,105 +113,117 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
-  void _onTabSelected(int index) {
-    if (index == 3) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile is coming soon.')),
-      );
-      return;
-    }
+  /// Past orders, newest first. A paid basket is added at the top.
+  final List<Order> _orders = [...sampleOrders];
 
-    setState(() {
-      _currentIndex = index;
-    });
+  /// Items added to the shopping list with "Shop this list again".
+  final List<OrderItem> _listAdditions = [];
+
+  void _onTabSelected(int index) {
+    // Otherwise the keyboard stays open over the next tab.
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _currentIndex = index);
   }
 
   /// Closes every screen opened on top of the tabs (cart, checkout, payment...).
   void _backToTabs() {
-    Navigator.of(context).popUntil(
-      (route) => route.settings.name == '/home' || route.isFirst,
-    );
+    Navigator.of(context).popUntil((route) => route.settings.name == '/home' || route.isFirst);
+  }
+
+  void _goToTab(int index) {
+    _backToTabs();
+    _onTabSelected(index);
+  }
+
+  /// "#07" for basket SNS-BASKET-07, or 7 when no basket is connected.
+  int get _basketNo {
+    final code = AppState.basketId.value;
+    return int.tryParse(code?.split('-').last ?? '') ?? 7;
   }
 
   void _openLiveCart() {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => LiveCartScreen(
-          onCheckout: _openCheckoutSummary,
-          onNavigationTap: (index) {
-            _backToTabs();
-            _onTabSelected(index);
-          },
+          onCheckout: (items) => _openCheckoutSummary(buildOrder(items, basketNo: _basketNo)),
+          onNavigationTap: _goToTab,
         ),
       ),
     );
   }
 
-  void _openCheckoutSummary() {
+  void _openCheckoutSummary(Order order) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => CheckoutSummaryScreen(
-          onPayWithCard: _openPayment,
-          onNavigationTap: (index) {
-            _backToTabs();
-            _onTabSelected(index);
-          },
+        builder: (_) =>
+            CheckoutSummaryScreen(order: order, onPayWithCard: () => _openPayment(order), onNavigationTap: _goToTab),
+      ),
+    );
+  }
+
+  void _openPayment(Order order) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PaymentScreen(
+          order: order,
+          onPaid: (method) => _openReceipt(order.copyWith(paidWith: method, date: DateTime.now())),
         ),
       ),
     );
   }
 
-  void _openPayment() {
+  void _openReceipt(Order paid) {
+    setState(() => _orders.insert(0, paid));
+    // The basket is paid: it can't go back to Checkout or Payment.
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => ReceiptScreen(order: paid, onDone: () => _goToTab(0), onViewItems: () => _openOrder(paid)),
+      ),
+      (route) => route.settings.name == '/home' || route.isFirst,
+    );
+  }
+
+  void _openOrder(Order order) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => PaymentScreen(onPaid: _openReceipt),
+        builder: (_) =>
+            PastOrderDetailScreen(order: order, onShopAgain: order.items.isEmpty ? null : () => _shopAgain(order)),
       ),
     );
   }
 
-  void _openReceipt() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ReceiptScreen(
-          order: latestOrder,
-          onDone: _backToTabs,
-          onViewItems: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => PastOrderDetailScreen(order: latestOrder),
-              ),
-            );
-          },
-        ),
-      ),
-    );
+  void _shopAgain(Order order) {
+    setState(() => _listAdditions.addAll(order.items));
+    _goToTab(1);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Added the ${order.itemCount} items to your shopping list')));
   }
 
   @override
   Widget build(BuildContext context) {
-    switch (_currentIndex) {
-      case 1:
-        return ShoppingListScreen(onNavigationTap: _onTabSelected);
-
-      case 2:
-        return OrderHistoryScreen(
-          orders: sampleOrders,
-          onTabSelected: _onTabSelected,
-          onOrderTap: (order) {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => PastOrderDetailScreen(order: order),
-              ),
-            );
-          },
-        );
-
-      case 0:
-      default:
-        return HomeScreen(
-          onViewCart: _openLiveCart,
-          onNavigationTap: _onTabSelected,
-        );
-    }
+    // IndexedStack keeps every tab alive, so lists and filters are not lost.
+    final tabs = <Widget>[
+      HomeScreen(
+        onViewCart: _openLiveCart,
+        onNavigationTap: _onTabSelected,
+        onOpenPreferences: () => _onTabSelected(3),
+      ),
+      ShoppingListScreen(
+        // A new key rebuilds the list when items are added to it.
+        key: ValueKey(_listAdditions.length),
+        onNavigationTap: _onTabSelected,
+        extraItems: List.of(_listAdditions),
+      ),
+      OrderHistoryScreen(orders: List.of(_orders), onTabSelected: _onTabSelected, onOrderTap: _openOrder),
+      ShoppingProfilePage(onNavigationTap: _onTabSelected),
+    ];
+    return IndexedStack(
+      index: _currentIndex,
+      children: [
+        // Only the visible tab takes part in page animations (snack bars, heroes).
+        for (var i = 0; i < tabs.length; i++) HeroMode(enabled: i == _currentIndex, child: tabs[i]),
+      ],
+    );
   }
 }
