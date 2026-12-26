@@ -29,6 +29,7 @@ class SnapNShopApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       home: const AppModeScreen(),
+      
     );
   }
 }
