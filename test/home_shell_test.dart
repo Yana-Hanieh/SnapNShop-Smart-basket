@@ -1,11 +1,20 @@
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:snapnshop/main.dart';
 
+Future<void> _openStoreDashboard(WidgetTester tester) async {
+  await tester.pumpWidget(const SnapNShopApp());
+  await tester.ensureVisible(find.text('Store Dashboard'));
+  await tester.tap(find.text('Store Dashboard'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('Tabs switch screens and keep their state', (tester) async {
-    await tester.pumpWidget(const SnapNShopApp());
+    await _openStoreDashboard(tester);
+
     await tester.enterText(find.byType(TextField), 'milk');
     await tester.pump();
     expect(find.text('1 product'), findsOneWidget);
@@ -16,7 +25,6 @@ void main() {
     expect(find.text('1 product'), findsNothing);
     expect(tester.testTextInput.isVisible, isFalse);
 
-    // Once in the tab bar, once as the title of the screen.
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsNWidgets(2));
@@ -27,12 +35,17 @@ void main() {
     expect(find.text('1 product'), findsOneWidget);
   });
 
-  testWidgets('Every tab fits a small phone with large text', (tester) async {
+  testWidgets('Every tab fits a small phone with large text', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(320, 568));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpWidget(const SnapNShopApp());
+
+    await _openStoreDashboard(tester);
+
     for (final tab in [
       'Sales',
       'Products',

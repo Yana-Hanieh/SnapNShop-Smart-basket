@@ -481,7 +481,7 @@ class _LiveCartScreenState extends State<LiveCartScreen> {
     );
   }
 
-  Widget _buildTotal() {
+ Widget _buildTotal() {
     return AppCard(
       radius: 16,
       padding: const EdgeInsets.symmetric(
@@ -489,24 +489,33 @@ class _LiveCartScreenState extends State<LiveCartScreen> {
         vertical: 15,
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
-            'Total Live Basket',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.charcoal,
+          const Expanded(
+            child: Text(
+              'Total Live Basket',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.charcoal,
+              ),
             ),
           ),
-          Text(
-            '₺${_total.toStringAsFixed(2)}',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: _isOverBudget
-                  ? const Color(0xFFB94C43)
-                  : AppColors.charcoal,
+          const SizedBox(width: 8),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '₺${_total.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: _isOverBudget
+                      ? const Color(0xFFB94C43)
+                      : AppColors.charcoal,
+                ),
+              ),
             ),
           ),
         ],

@@ -14,6 +14,9 @@ Future<void> _open(WidgetTester tester, Size size) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(const SnapNShopApp());
+  await tester.ensureVisible(find.text('Store Dashboard'));
+  await tester.tap(find.text('Store Dashboard'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Add Product'));
   await tester.pumpAndSettle();
 }
@@ -22,6 +25,9 @@ Future<void> _openEdit(WidgetTester tester, String name) async {
   await tester.binding.setSurfaceSize(const Size(440, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(const SnapNShopApp());
+  await tester.ensureVisible(find.text('Store Dashboard'));
+  await tester.tap(find.text('Store Dashboard'));
+  await tester.pumpAndSettle();
   await tester.tap(find.byTooltip('Edit $name'));
   await tester.pumpAndSettle();
 }

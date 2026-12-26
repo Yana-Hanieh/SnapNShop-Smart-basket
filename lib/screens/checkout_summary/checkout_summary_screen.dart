@@ -142,22 +142,29 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: AppColors.charcoal,
-            fontSize: isTotal ? 16 : 14,
-            fontWeight: isTotal ? FontWeight.w700 : FontWeight.w400,
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: AppColors.charcoal,
+              fontSize: isTotal ? 16 : 14,
+              fontWeight: isTotal ? FontWeight.w700 : FontWeight.w400,
+            ),
           ),
         ),
-        Text(
-          amount,
-          style: TextStyle(
-            color: amountColor ?? AppColors.charcoal,
-            fontSize: isTotal ? 18 : 14,
-            fontWeight: FontWeight.w700,
+        const SizedBox(width: 8),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              amount,
+              style: TextStyle(
+                color: amountColor ?? AppColors.charcoal,
+                fontSize: isTotal ? 18 : 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
       ],

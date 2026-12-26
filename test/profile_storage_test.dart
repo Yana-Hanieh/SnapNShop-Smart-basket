@@ -50,6 +50,11 @@ void main() {
     Future<void> openPreferences() async {
       await tester.pumpWidget(const SnapNShopApp());
       await tester.pumpAndSettle();
+      // Select the retailer interface first.
+      await tester.ensureVisible(find.text('Store Dashboard'));
+      await tester.tap(find.text('Store Dashboard'));
+      await tester.pumpAndSettle();
+      // Open Preferences from the retailer navigation.
       await tester.tap(find.text('Preferences'));
       await tester.pumpAndSettle();
     }

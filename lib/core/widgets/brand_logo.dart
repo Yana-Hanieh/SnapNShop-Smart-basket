@@ -41,15 +41,18 @@ class BrandLogo extends StatelessWidget {
             ],
           ),
         ),
-        PaymentBrand.applePay => const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.apple, color: Colors.white, size: 13),
-            Text(
-              'Pay',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
-            ),
-          ],
+        PaymentBrand.applePay => const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.apple, color: Colors.white, size: 13),
+              Text(
+                'Pay',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
+              ),
+            ],
+          ),
         ),
         PaymentBrand.googlePay => const Text.rich(
           TextSpan(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../theme.dart';
@@ -39,7 +39,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 connected
                     ? _ConnectedCard(
-                        basketLabel: AppState.basketLabel(basket!),
+                        basketLabel: AppState.basketLabel(basket),
                         onViewCart: () => _soon(context, 'Live Cart'),
                         onDisconnect: () => AppState.basketId.value = null,
                       )
