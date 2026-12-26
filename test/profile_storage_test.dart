@@ -46,16 +46,21 @@ void main() {
     expect(profile.minSavingsPercent, ShoppingProfile.minSavings);
   });
 
-  testWidgets('Saved preferences survive a restart', (tester) async {
+  testWidgets('Saved preferences survive a restart (customer Profile tab)', (tester) async {
     Future<void> openPreferences() async {
       await tester.pumpWidget(const SnapNShopApp());
       await tester.pumpAndSettle();
-      // Select the retailer interface first.
-      await tester.ensureVisible(find.text('Store Dashboard'));
-      await tester.tap(find.text('Store Dashboard'));
+      // The shopping profile belongs to the customer: Customer App, log in.
+      await tester.tap(find.text('Customer App'));
       await tester.pumpAndSettle();
-      // Open Preferences from the retailer navigation.
-      await tester.tap(find.text('Preferences'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(0), 'razan@mail.com');
+      await tester.enterText(find.byType(TextField).at(1), 'secret123');
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Log in'));
+      await tester.pumpAndSettle();
+      // Open it from the Profile tab.
+      await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
     }
 

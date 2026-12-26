@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:snapnshop/core/theme/app_colors.dart';
 import 'package:snapnshop/core/utils/format.dart';
+import 'package:snapnshop/core/utils/receipt_export.dart';
 import 'package:snapnshop/core/widgets/app_card.dart';
 import 'package:snapnshop/core/widgets/buttons.dart';
 import 'package:snapnshop/core/widgets/price_row.dart';
@@ -21,8 +22,14 @@ class PastOrderDetailScreen extends StatelessWidget {
   final Order order;
   final VoidCallback? onShopAgain;
 
-  void _comingSoon(BuildContext context, String what) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$what is coming soon')));
+  Future<void> _run(BuildContext context, Future<void> Function(Rect origin) action) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await action(shareOrigin(context));
+    } catch (error) {
+      debugPrint('Sharing the receipt failed: $error');
+      messenger.showSnackBar(const SnackBar(content: Text('Could not open the share sheet. Please try again.')));
+    }
   }
 
   @override
@@ -38,7 +45,7 @@ class PastOrderDetailScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Share order',
             icon: const Icon(Icons.ios_share_rounded, size: 22),
-            onPressed: () => _comingSoon(context, 'Sharing'),
+            onPressed: () => _run(context, (origin) => shareReceiptText(order, origin)),
           ),
           const SizedBox(width: 4),
         ],
@@ -99,7 +106,7 @@ class PastOrderDetailScreen extends StatelessWidget {
               child: SecondaryButton(
                 label: 'Receipt',
                 icon: Icons.download_rounded,
-                onPressed: () => _comingSoon(context, 'Downloading the receipt'),
+                onPressed: () => _run(context, (origin) => shareReceiptPdf(order, origin)),
               ),
             ),
             const SizedBox(width: 10),
@@ -108,7 +115,7 @@ class PastOrderDetailScreen extends StatelessWidget {
               child: PrimaryButton(
                 label: 'Shop this list again',
                 icon: Icons.shopping_cart_outlined,
-                onPressed: onShopAgain ?? () => _comingSoon(context, 'Shopping this list again'),
+                onPressed: onShopAgain,
               ),
             ),
           ],

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:snapnshop/core/utils/format.dart';
+import 'package:snapnshop/data/sample_orders.dart';
+import 'package:snapnshop/models/order.dart';
 import 'package:snapnshop/models/payment_method.dart';
 import 'package:snapnshop/core/theme/app_colors.dart';
 import 'package:snapnshop/core/widgets/app_card.dart';
@@ -12,17 +15,22 @@ import 'widgets/payment_method_tile.dart';
 
 /// Payment screen (design B3).
 ///
-/// [onPaid] is called after a successful payment. Use it to open the Receipt screen.
+/// Shows [order] (defaults to the demo basket). [onPaid] is called after a
+/// successful payment with the name of the method used, e.g. "Visa •••• 4821".
+/// Use it to open the Receipt screen.
 class PaymentScreen extends StatefulWidget {
-  const PaymentScreen({super.key, this.onPaid});
+  const PaymentScreen({super.key, this.order, this.onPaid});
 
-  final VoidCallback? onPaid;
+  final Order? order;
+  final ValueChanged<String>? onPaid;
 
   @override
   State<PaymentScreen> createState() => _PaymentScreenState();
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
+  Order get _order => widget.order ?? latestOrder;
+
   // Example data. Replace with the real basket and saved cards later.
   final List<PaymentMethod> _methods = [
     const PaymentMethod(brand: PaymentBrand.visa, title: 'Visa •••• 4821', subtitle: 'Expires 08/29'),
@@ -50,7 +58,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (!mounted) return;
     setState(() => _paying = false);
     if (widget.onPaid != null) {
-      widget.onPaid!();
+      widget.onPaid!(_methods[_selected].title);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Paid with ${_methods[_selected].title}')));
     }
@@ -69,14 +77,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          const OrderSummaryCard(
-            basketName: 'Basket #07',
-            itemCount: 14,
-            subtotal: '₺498.75',
-            promoCode: 'FRESH10',
-            promoDiscount: '−₺12.00',
-            vat: '₺44.25',
-            total: '₺486.75',
+          OrderSummaryCard(
+            basketName: 'Basket ${_order.basketLabel}',
+            itemCount: _order.itemCount,
+            thumbnails: _order.thumbnails,
+            subtotal: lira(_order.subtotal),
+            promoCode: _order.promoCode,
+            promoDiscount: _order.promoCode == null ? null : lira(-_order.promoDiscount),
+            vat: lira(_order.vat ?? 0),
+            total: lira(_order.total),
           ),
           const SectionLabel('Payment method'),
           AppCard(
@@ -101,7 +110,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 ExtraToggleTile(
                   icon: Icons.star_border_rounded,
                   iconBackground: AppColors.butter,
-                  title: 'Earn 48 SnapPoints',
+                  title: 'Earn ${_order.pointsEarned} SnapPoints',
                   subtitle: 'Added after payment',
                   value: _earnPoints,
                   onChanged: (v) => setState(() => _earnPoints = v),
@@ -139,7 +148,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             const SizedBox(height: 10),
             PrimaryButton(
               label: 'Pay now',
-              amount: '₺486.75',
+              amount: lira(_order.total),
               icon: Icons.lock_outline_rounded,
               loading: _paying,
               onPressed: _pay,

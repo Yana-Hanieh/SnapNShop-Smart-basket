@@ -11,9 +11,13 @@ class ShoppingListScreen extends StatefulWidget {
   const ShoppingListScreen({
     super.key,
     this.onNavigationTap,
+    this.extraItems = const [],
   });
 
   final ValueChanged<int>? onNavigationTap;
+
+  /// Items added from "Shop this list again" on a past order.
+  final List<OrderItem> extraItems;
 
   @override
   State<ShoppingListScreen> createState() =>
@@ -46,6 +50,23 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     _ShoppingItem('Oat Milk', 'Dairy', ProductKind.milk),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    for (final item in widget.extraItems) {
+      final known = _items.any((i) => i.name.toLowerCase() == item.name.toLowerCase());
+      if (!known) _items.add(_ShoppingItem(item.name, _listCategory(item.category), item.kind));
+    }
+  }
+
+  /// Order aisle -> this list's category name.
+  static String _listCategory(ItemCategory category) => switch (category) {
+        ItemCategory.dairy => 'Dairy',
+        ItemCategory.bakery => 'Bakery',
+        ItemCategory.produce => 'Produce',
+        ItemCategory.pantry => 'Pantry',
+      };
+
   Color _categoryColor(String category) {
     switch (category) {
       case 'All':
@@ -63,16 +84,6 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
       default:
         return AppColors.white;
     }
-  }
-
-  Color _adjustSaturation(Color color, double amount) {
-    final hsl = HSLColor.fromColor(color);
-
-    return hsl
-        .withSaturation(
-          (hsl.saturation + amount).clamp(0.0, 1.0),
-        )
-        .toColor();
   }
 
   List<_ShoppingItem> get _filteredItems {

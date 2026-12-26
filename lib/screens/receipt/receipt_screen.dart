@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:snapnshop/core/theme/app_colors.dart';
 import 'package:snapnshop/core/utils/format.dart';
+import 'package:snapnshop/core/utils/receipt_export.dart';
 import 'package:snapnshop/core/widgets/buttons.dart';
 import 'package:snapnshop/models/order.dart';
 
@@ -21,8 +22,14 @@ class ReceiptScreen extends StatelessWidget {
   final VoidCallback? onViewItems;
   final VoidCallback? onDone;
 
-  void _comingSoon(BuildContext context, String what) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$what is coming soon')));
+  Future<void> _run(BuildContext context, Future<void> Function(Rect origin) action) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await action(shareOrigin(context));
+    } catch (error) {
+      debugPrint('Sharing the receipt failed: $error');
+      messenger.showSnackBar(const SnackBar(content: Text('Could not open the share sheet. Please try again.')));
+    }
   }
 
   @override
@@ -36,7 +43,7 @@ class ReceiptScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Share receipt',
             icon: const Icon(Icons.ios_share_rounded, size: 22),
-            onPressed: () => _comingSoon(context, 'Sharing'),
+            onPressed: () => _run(context, (origin) => shareReceiptText(order, origin)),
           ),
           const SizedBox(width: 4),
         ],
@@ -79,7 +86,7 @@ class ReceiptScreen extends StatelessWidget {
               child: SecondaryButton(
                 label: 'Save PDF',
                 icon: Icons.download_rounded,
-                onPressed: () => _comingSoon(context, 'Saving as PDF'),
+                onPressed: () => _run(context, (origin) => shareReceiptPdf(order, origin)),
               ),
             ),
             const SizedBox(width: 10),

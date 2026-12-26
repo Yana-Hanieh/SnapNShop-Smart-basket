@@ -18,13 +18,13 @@ dependencies:
   lucide_icons_flutter: ^4.0.5
 
   # Customer app and QR scanning
-  google_fonts: ^6.2.1
   mobile_scanner: ^5.2.3
 
   # Store dashboard and preferences
   flutter_svg: ^2.6.0
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
+  pdf: ^3.14.0
 
 dev_dependencies:
   flutter_test:
@@ -50,6 +50,8 @@ flutter:
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
         - asset: assets/fonts/Inter-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Inter-ExtraBoldItalic.ttf
           weight: 800
           style: italic
     - family: DM Sans

@@ -3,19 +3,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:snapnshop/core/theme/app_colors.dart';
 import 'package:snapnshop/core/widgets/app_bottom_nav.dart';
 import 'package:snapnshop/core/widgets/app_card.dart';
+import 'package:snapnshop/core/utils/format.dart';
+import 'package:snapnshop/data/sample_orders.dart';
+import 'package:snapnshop/models/order.dart';
 
 class CheckoutSummaryScreen extends StatelessWidget {
   const CheckoutSummaryScreen({
     super.key,
+    this.order,
     this.onPayWithCard,
     this.onNavigationTap,
   });
+
+  /// The basket being paid for. Defaults to the demo basket.
+  final Order? order;
 
   final VoidCallback? onPayWithCard;
   final ValueChanged<int>? onNavigationTap;
 
   @override
   Widget build(BuildContext context) {
+    final order = this.order ?? latestOrder;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -44,12 +52,12 @@ class CheckoutSummaryScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  _SummaryRow(label: 'Subtotal', amount: '₺700.00'),
+                  _SummaryRow(label: 'Subtotal', amount: lira(order.subtotal)),
                   const SizedBox(height: 18),
                   _SummaryRow(
-                    label: 'Promo Discount',
-                    amount: '-₺20.00',
-                    amountColor: AppColors.sage,
+                    label: order.promoCode == null ? 'Promo Discount' : 'Promo Discount (${order.promoCode})',
+                    amount: lira(-order.promoDiscount),
+                    amountColor: AppColors.darkGreen,
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 18),
@@ -57,7 +65,7 @@ class CheckoutSummaryScreen extends StatelessWidget {
                   ),
                   _SummaryRow(
                     label: 'Total Amount',
-                    amount: '₺680.00',
+                    amount: lira(order.total),
                     isTotal: true,
                   ),
                 ],
