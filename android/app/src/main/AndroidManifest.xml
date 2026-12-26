@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Needed by the QR scanner to connect a basket. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+
     <application
         android:label="snapnshop"
         android:name="${applicationName}"

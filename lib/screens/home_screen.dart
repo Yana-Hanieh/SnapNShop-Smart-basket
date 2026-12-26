@@ -10,7 +10,13 @@ import '../widgets/sn_tab_bar.dart';
 ///  - basket connected     -> "Basket #07 connected" card with "View live cart"
 /// The state comes from AppState.basketId, which the QR screen sets.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.onViewCart, this.onNavigationTap});
+
+  /// Opens the Live cart once a basket is connected.
+  final VoidCallback? onViewCart;
+
+  /// Called when a bottom tab is tapped (0 Home, 1 Lists, 2 Orders, 3 Profile).
+  final ValueChanged<int>? onNavigationTap;
 
   void _soon(BuildContext context, String name) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -28,7 +34,7 @@ class HomeScreen extends StatelessWidget {
       builder: (context, basket, _) {
         final connected = basket != null;
         return Scaffold(
-          bottomNavigationBar: const SnTabBar(current: 0),
+          bottomNavigationBar: SnTabBar(current: 0, onTap: onNavigationTap),
           body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
@@ -40,7 +46,7 @@ class HomeScreen extends StatelessWidget {
                 connected
                     ? _ConnectedCard(
                         basketLabel: AppState.basketLabel(basket),
-                        onViewCart: () => _soon(context, 'Live Cart'),
+                        onViewCart: onViewCart ?? () => _soon(context, 'Live Cart'),
                         onDisconnect: () => AppState.basketId.value = null,
                       )
                     : _ConnectCard(onScan: () => Navigator.pushNamed(context, '/scan')),

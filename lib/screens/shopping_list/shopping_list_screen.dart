@@ -65,16 +65,6 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     }
   }
 
-  Color _adjustSaturation(Color color, double amount) {
-    final hsl = HSLColor.fromColor(color);
-
-    return hsl
-        .withSaturation(
-          (hsl.saturation + amount).clamp(0.0, 1.0),
-        )
-        .toColor();
-  }
-
   List<_ShoppingItem> get _filteredItems {
     return _items.where((item) {
       final matchesCategory = _selectedCategory == 'All' ||

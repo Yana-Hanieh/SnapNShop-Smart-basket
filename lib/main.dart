@@ -14,6 +14,10 @@ import 'package:snapnshop/screens/receipt/receipt_screen.dart';
 import 'package:snapnshop/screens/past_order_detail/past_order_detail_screen.dart';
 
 import 'package:snapnshop/screens/home/home_shell.dart';
+import 'package:snapnshop/screens/home_screen.dart';
+import 'package:snapnshop/screens/item_detail_screen.dart';
+import 'package:snapnshop/screens/qr_scan_screen.dart';
+import 'package:snapnshop/screens/splash_screen.dart';
 
 void main() {
   runApp(const SnapNShopApp());
@@ -29,7 +33,12 @@ class SnapNShopApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       home: const AppModeScreen(),
-      
+      // Named screens used by the Splash, Login, Home and QR screens.
+      routes: {
+        '/home': (_) => const MainNavigation(),
+        '/scan': (_) => const QrScanScreen(),
+        '/item': (_) => const ItemDetailScreen(),
+      },
     );
   }
 }
@@ -75,7 +84,7 @@ class AppModeScreen extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const MainNavigation(),
+                            builder: (_) => const SplashScreen(),
                           ),
                         );
                       },
@@ -130,13 +139,34 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
+  /// Closes every screen opened on top of the tabs (cart, checkout, payment...).
+  void _backToTabs() {
+    Navigator.of(context).popUntil(
+      (route) => route.settings.name == '/home' || route.isFirst,
+    );
+  }
+
+  void _openLiveCart() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => LiveCartScreen(
+          onCheckout: _openCheckoutSummary,
+          onNavigationTap: (index) {
+            _backToTabs();
+            _onTabSelected(index);
+          },
+        ),
+      ),
+    );
+  }
+
   void _openCheckoutSummary() {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => CheckoutSummaryScreen(
           onPayWithCard: _openPayment,
           onNavigationTap: (index) {
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            _backToTabs();
             _onTabSelected(index);
           },
         ),
@@ -157,9 +187,7 @@ class _MainNavigationState extends State<MainNavigation> {
       MaterialPageRoute(
         builder: (_) => ReceiptScreen(
           order: latestOrder,
-          onDone: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          },
+          onDone: _backToTabs,
           onViewItems: () {
             Navigator.of(context).push(
               MaterialPageRoute(
@@ -193,8 +221,8 @@ class _MainNavigationState extends State<MainNavigation> {
 
       case 0:
       default:
-        return LiveCartScreen(
-          onCheckout: _openCheckoutSummary,
+        return HomeScreen(
+          onViewCart: _openLiveCart,
           onNavigationTap: _onTabSelected,
         );
     }

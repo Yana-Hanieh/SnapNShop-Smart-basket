@@ -1,6 +1,9 @@
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'package:snapnshop/app_state.dart';
 
 import 'package:snapnshop/core/utils/format.dart';
 import 'package:snapnshop/data/sample_orders.dart';
@@ -16,9 +19,37 @@ Widget wrap(Widget screen) => MaterialApp(
       home: screen,
     );
 
-Future<void> openCustomerApp(WidgetTester tester) async {
+/// Loads the real Inter font, so text in tests is measured like on a phone.
+Future<void> loadInter() async {
+  final loader = FontLoader('Inter');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    loader.addFont(rootBundle.load('assets/fonts/Inter-$w.ttf'));
+  }
+  await loader.load();
+}
+
+/// Customer App: splash, log in, then Home.
+Future<void> logInToCustomerApp(WidgetTester tester) async {
   await tester.pumpWidget(const SnapNShopApp());
   await tester.tap(find.text('Customer App'));
+
+  // The splash plays its animation, then moves on to Login by itself.
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+  expect(find.text('Welcome'), findsOneWidget);
+
+  await tester.enterText(find.byType(TextField).at(0), 'razan@mail.com');
+  await tester.enterText(find.byType(TextField).at(1), 'secret123');
+  await tester.tap(find.widgetWithText(ElevatedButton, 'Log in'));
+  await tester.pumpAndSettle();
+}
+
+/// Logs in with a basket already connected and opens the Live cart.
+Future<void> openCustomerApp(WidgetTester tester) async {
+  AppState.basketId.value = 'SNS-BASKET-07';
+  await logInToCustomerApp(tester);
+  await tester.tap(find.text('View live cart'));
   await tester.pumpAndSettle();
 }
 
@@ -41,6 +72,16 @@ Future<void> proceedToPayment(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(loadInter);
+  tearDown(() => AppState.basketId.value = null);
+
+  testWidgets('Customer App goes from splash and login to Home', (tester) async {
+    await phone(tester);
+    await logInToCustomerApp(tester);
+    expect(find.text('Good morning!'), findsOneWidget);
+    expect(find.text('Scan QR code'), findsOneWidget);
+  });
+
   test('Money is shown in lira with commas', () {
     expect(lira(1248.3), '₺1,248.30');
     expect(lira(-12), '−₺12.00');
@@ -79,7 +120,7 @@ void main() {
     expect(find.text('DAIRY & EGGS'), findsOneWidget);
   });
 
-  testWidgets('Receipt "Back to home" opens Order history', (tester) async {
+  testWidgets('Receipt "Back to home" opens Home, then Orders tab works', (tester) async {
     await phone(tester);
     await openCustomerApp(tester);
 
@@ -90,6 +131,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Back to home'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Good morning!'), findsOneWidget);
+
+    await tester.tap(find.text('Orders'));
     await tester.pumpAndSettle();
 
     expect(find.text('My orders'), findsOneWidget);
